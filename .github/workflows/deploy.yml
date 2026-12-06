@@ -1,0 +1,23 @@
+name: Deploy to Azure VM
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Rsync to Azure VM
+        uses: burnett01/rsync-deployments@9.0.4
+        with:
+          switches: -avzr --delete --exclude '.git/' --exclude '.github/' --exclude 'node_modules/'
+          path: ./
+          remote_path: /var/www/shiguang/
+          remote_host: ${{ secrets.SSH_HOST }}
+          remote_user: ${{ secrets.SSH_USER }}
+          remote_key: ${{ secrets.SSH_KEY }}
